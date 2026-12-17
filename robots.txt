@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://nishantsingh505.github.io/nxg-hightech/sitemap.xml
+Sitemap: https://simpleisbes.github.io/ngx-website/sitemap.xml
