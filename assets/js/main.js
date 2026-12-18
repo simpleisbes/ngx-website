@@ -243,7 +243,7 @@
   window.addEventListener('scroll', requestScroll, { passive: true });
   window.addEventListener('resize', requestScroll);
 
-  /* Showcase: sticky stage; scroll position picks the tab */
+  /* Showcase tabs: click or arrow keys */
   $$('[data-tabs]').forEach(function (tabsRoot) {
     var tabs = $$('[role="tab"]', tabsRoot), list = $('[role="tablist"]', tabsRoot);
     var stage = tabsRoot.closest('[data-showcase]');
@@ -267,34 +267,21 @@
       if (list && window.innerWidth < 1024) list.scrollTo({ left: tabs[idx].offsetLeft - 20, behavior: reduceMotion ? 'auto' : 'smooth' });
       if (focus) tabs[idx].focus({ preventScroll: true });
     };
-    var sticky = stage && motion && steps > 0;
-    var perStep = function () { return Math.round(window.innerHeight * 0.55); };
-    var stickyTop = function () { return headerH() + (window.innerWidth >= 1024 ? 28 : 12); };
-    if (sticky) {
-      stage.classList.add('is-sticky');
-      var size = function () { stage.style.height = (tabsRoot.offsetHeight + steps * perStep()) + 'px'; tabsRoot.style.top = stickyTop() + 'px'; };
-      size(); window.addEventListener('resize', size);
-      onScrollTasks.push(function (vh) {
-        var r = stage.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
-        var p = clamp((stickyTop() - r.top) / (steps * perStep()));
-        activate(Math.round(p * steps));
-        if (bar) bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-        if (rail) rail.style.transform = 'scaleY(' + p.toFixed(3) + ')';
-      });
-    }
-    var scrollToTab = function (idx) {
-      if (!sticky) return;
-      var y = stage.getBoundingClientRect().top + window.scrollY - stickyTop() + idx * perStep() + 2;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+    // Click / keyboard only — the page scrolls normally. The rail and bar show position in the list.
+    var showProgress = function (idx) {
+      var p = steps > 0 ? idx / steps : 1;
+      if (bar) bar.style.transform = "scaleX(" + ((idx + 1) / tabs.length).toFixed(3) + ")";
+      if (rail) rail.style.transform = "scaleY(" + p.toFixed(3) + ")";
     };
+    var select = function (idx, focus) { activate(idx, focus); showProgress(idx); };
+    showProgress(Math.max(current, 0));
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { activate(i); scrollToTab(i); });
+      t.addEventListener('click', function () { select(i); });
       t.addEventListener('keydown', function (e) {
         var k = e.key, n = null;
         if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % tabs.length;
         if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
-        if (n !== null) { e.preventDefault(); activate(n, true); scrollToTab(n); }
+        if (n !== null) { e.preventDefault(); select(n, true); }
       });
     });
   });

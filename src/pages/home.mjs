@@ -1,5 +1,5 @@
 import { page, img, icon, sectionHead, ctaBand, esc } from '../layout.mjs';
-import { PRODUCTS, P, INDUSTRIES, SERVICES, LOCATIONS, VIDEOS, SITE, mapsLink } from '../data.mjs';
+import { PRODUCTS, P, INDUSTRIES, SERVICES, HEAD_OFFICE, PRESENCE, VIDEOS, SITE, mapsLink, mapsEmbed } from '../data.mjs';
 
 /** One reusable video card. Thumbnails are a fixed 16:9 frame; the video loads only on click. */
 export function videoCard(key, i = 0) {
@@ -26,47 +26,73 @@ export function videoGrid(keys = Object.keys(VIDEOS)) {
   return `<div class="video-grid grid gap-6 lg:gap-8 ${cols}">${keys.map((k, i) => videoCard(k, i)).join("")}</div>`;
 }
 
-export function locationCards(dark = false) {
-  return LOCATIONS.map((l, i) => `
-    <article class="loc-card group relative flex flex-col ${dark ? 'border-white/10 bg-white/[0.03]' : 'border-steel-200 bg-white'} border p-7 md:p-9" data-reveal="right" style="--d:${200 + i * 160}ms">
-      <span class="loc-bar" aria-hidden="true"></span>
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <p class="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-petrol-600">0${i + 1} · ${l.region}, India</p>
-          <h3 class="mt-3 font-display text-3xl font-semibold md:text-4xl">${l.city}</h3>
+/** Head office + "also present at" cities. map: "region" (illustrated) or "embed" (Google Maps). */
+export function officeBlock({ map = "region" } = {}) {
+  const h = HEAD_OFFICE;
+  const mapHtml = map === "embed"
+    ? `<div class="relative h-full min-h-[300px] bg-steel-100"><iframe class="absolute inset-0 h-full w-full border-0 grayscale-[35%]" src="${mapsEmbed(h.query)}" title="Map of NXG Hightech head office, Greater Noida" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`
+    : regionMap();
+  return `
+    <div class="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-6" data-mask="window">${mapHtml}</div>
+      <div class="flex flex-col justify-center lg:col-span-6">
+        <div class="flex gap-5" data-reveal>
+          <span class="icon-box shrink-0">${icon("pin")}</span>
+          <div>
+            <p class="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-petrol-600">${h.label}</p>
+            <h3 class="mt-1.5 font-display text-2xl font-semibold text-ink-900">${h.city}</h3>
+            <address class="mt-3 not-italic leading-relaxed text-steel-600">${h.lines.join("<br>")}</address>
+            <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem]">
+              <a class="link-arrow" href="${mapsLink(h.query)}" target="_blank" rel="noopener">Get directions ${icon("arrowUpRight")}</a>
+              <a class="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-petrol-600" href="tel:${SITE.phoneTel}">${icon("phone", "h-4 w-4")} ${SITE.phone}</a>
+              <a class="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-petrol-600" href="mailto:${SITE.email}">${icon("mail", "h-4 w-4")} Email</a>
+            </div>
+          </div>
         </div>
-        <span class="loc-pin flex h-12 w-12 shrink-0 items-center justify-center bg-petrol-500/10 text-petrol-600 transition-colors duration-500 group-hover:bg-petrol-600 group-hover:text-white">${icon('pin', 'h-6 w-6')}</span>
+        <div class="mt-8 flex gap-5 border-t border-steel-200 pt-8" data-reveal style="--d:150ms">
+          <span class="icon-box shrink-0">${icon("globe")}</span>
+          <div>
+            <h3 class="font-display text-xl font-semibold text-ink-900">We are also present at</h3>
+            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">${PRESENCE.map((p) => `<li class="border border-steel-200 bg-white px-4 py-3"><span class="block font-bold text-ink-900">${p.city}</span><span class="text-sm text-steel-500">${p.region}</span></li>`).join("")}</ul>
+          </div>
+        </div>
       </div>
-      <address class="mt-6 not-italic leading-relaxed text-steel-600">${l.lines.join('<br>')}</address>
-      <p class="mt-4 font-mono text-xs text-steel-400">${l.coords}</p>
-      <div class="mt-auto flex flex-wrap gap-x-6 gap-y-3 border-t border-steel-200 pt-6 text-[0.95rem]" style="margin-top:2rem">
-        <a class="link-arrow" href="${mapsLink(l.query)}" target="_blank" rel="noopener">Get directions ${icon('arrowUpRight')}</a>
-        <a class="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-petrol-600" href="tel:${SITE.phoneTel}">${icon('phone', 'h-4 w-4')} Call</a>
-        <a class="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-petrol-600" href="mailto:${SITE.email}?subject=${encodeURIComponent('Enquiry for ' + l.label)}">${icon('mail', 'h-4 w-4')} Email</a>
-      </div>
-    </article>`).join('');
+    </div>`;
 }
 
 export function regionMap() {
-  // Abstract coordinate field with pins placed by longitude/latitude (68–98°E, 6–36°N). Decorative.
-  const pin = (l, x, y, delay) => `<div class="absolute" style="left:${x}%;top:${y}%">
-      <div data-reveal="pop" style="--d:${delay}ms">
-        <span class="absolute -left-2 -top-2 h-4 w-4 animate-ping rounded-full bg-petrol-400/60" style="animation-duration:2.4s"></span>
-        <span class="relative block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-petrol-300 ring-4 ring-petrol-300/25"></span>
-        <span class="absolute left-4 top-[-0.7rem] whitespace-nowrap bg-white px-2.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-ink-900">${l}</span>
+  // Abstract coordinate field; pins placed by longitude/latitude (68–98°E, 6–36°N). Decorative.
+  const X = (lon) => ((lon - 68) / 30) * 100, Y = (lat) => ((36 - lat) / 30) * 100;
+  const cities = [
+    { n: "Greater Noida", lon: 77.45, lat: 28.6, hq: true, side: "right", dy: -1.1 },
+    { n: "Gurugram", lon: 77.03, lat: 28.46, side: "left", dy: 0.5 },
+    { n: "Kolkata", lon: 88.36, lat: 22.57, side: "right" },
+    { n: "Pune", lon: 73.86, lat: 18.52, side: "left" },
+    { n: "Bangalore", lon: 77.59, lat: 12.97, side: "right" }
+  ];
+  const hq = cities[0];
+  const pin = (c, i) => `<div class="absolute" style="left:${X(c.lon).toFixed(1)}%;top:${Y(c.lat).toFixed(1)}%">
+      <div data-reveal="pop" style="--d:${500 + i * 180}ms">
+        ${c.hq ? '<span class="absolute -left-2 -top-2 h-4 w-4 animate-ping rounded-full bg-petrol-400/60" style="animation-duration:2.4s"></span>' : ""}
+        <span class="relative block -translate-x-1/2 -translate-y-1/2 rounded-full ${c.hq ? "h-3.5 w-3.5 bg-white ring-4 ring-petrol-300/40" : "h-2.5 w-2.5 bg-petrol-300 ring-4 ring-petrol-300/20"}"></span>
+        <span class="absolute whitespace-nowrap px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] sm:text-[0.68rem] ${c.hq ? "bg-petrol-500 text-white" : "bg-white text-ink-900"}" style="top:${(c.dy || -0.55)}rem;${c.side === "left" ? "right:0.9rem" : "left:0.9rem"}">${c.n}${c.hq ? " · HQ" : ""}</span>
       </div>
     </div>`;
-  const arc = 'M19.3 43.65 Q 45 14 67.7 33.75';
-  return `<div class="relative aspect-[4/3] w-full overflow-hidden bg-ink-900" role="img" aria-label="NXG Hightech offices in Kolkata and Pune" data-draw>
+  const arcs = cities.slice(1).map((c) => {
+    const x1 = X(hq.lon), y1 = Y(hq.lat) * 0.75, x2 = X(c.lon), y2 = Y(c.lat) * 0.75;
+    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.25, my = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.25;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  });
+  return `<div class="relative aspect-[4/3] h-full w-full overflow-hidden bg-ink-900" role="img" aria-label="NXG Hightech head office in Greater Noida, with presence in Gurugram, Kolkata, Pune and Bangalore" data-draw>
       <div class="map-dots absolute inset-0 opacity-70"></div>
       <div class="absolute inset-0 grid-lines"></div>
       <div class="map-scan" aria-hidden="true"></div>
       <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
-        <path class="dr" d="${arc}" fill="none" stroke="rgba(79,195,195,.85)" stroke-width=".4"/>
-        <circle r=".9" fill="#fff"><animateMotion dur="4.5s" repeatCount="indefinite" path="${arc}" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"/></circle>
+        ${arcs.map((p) => `<path class="dr" d="${p}" fill="none" stroke="rgba(79,195,195,.7)" stroke-width=".35"/>`).join("")}
+        <circle r=".8" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="${arcs[1]}" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"/></circle>
       </svg>
-      ${pin('Pune', 19.3, 58.2, 700)}${pin('Kolkata', 67.7, 45, 1000)}
-      <div class="absolute bottom-4 left-4 right-4 flex justify-between text-[0.65rem] uppercase tracking-[0.18em] text-steel-400"><span>West · Maharashtra</span><span>East · West Bengal</span></div>
+      ${cities.map(pin).join("")}
+      <div class="absolute bottom-4 left-4 right-4 flex justify-between text-[0.62rem] uppercase tracking-[0.18em] text-steel-400"><span>NXG Hightech · India</span><span>HQ · Greater Noida</span></div>
     </div>`;
 }
 
@@ -198,23 +224,26 @@ function portfolio() {
     { t: 'Manage', d: 'Product lifecycle management', img: 'engineering-team-cad-review', alt: 'Engineers reviewing product data on screens', items: ['teamcenter'], ic: 'plm' }
   ];
   return `
-<section id="portfolio" class="section relative overflow-hidden bg-steel-50" aria-labelledby="pf-h">
-  <p class="t-outline pointer-events-none absolute -top-4 right-[-2vw] select-none font-display text-[18vw] font-bold leading-none" aria-hidden="true">XCELERATOR</p>
-  <div class="wrap relative">
-    ${sectionHead({ eyebrow: 'Siemens software portfolio', title: 'One portfolio for the complete product lifecycle.', text: 'NXG Hightech delivers the Siemens solutions that connect design, simulation, manufacturing and data management — so every team works from the same digital thread.' })}
-    <div class="pf-grid mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      ${pillars.map((p, i) => `
-      <article class="ptile glow-edge" data-mask style="--d:${i * 130}ms">
-        <div class="media">${img(p.img, p.alt, { sizes: '(min-width:1200px) 25vw, (min-width:640px) 50vw, 100vw' })}</div>
-        <span class="ptile-icon" aria-hidden="true">${icon(p.ic)}</span>
-        <div class="ptile-body">
-          <p class="font-display text-sm text-petrol-300">0${i + 1} <span class="ml-2 inline-block h-px w-10 bg-petrol-300/60 align-middle transition-all duration-500 group-hover:w-16"></span></p>
-          <h3 class="mt-3 font-display text-3xl font-semibold text-white">${p.t}</h3>
-          <p class="mt-2 text-steel-300">${p.d}</p>
-          <div class="ptile-more"><div><ul class="mt-6 border-t border-white/15 pt-4">${p.items.map((s) => `<li><a href="${P[s].file}" class="flex items-center justify-between py-2 font-bold text-white hover:text-petrol-300">${P[s].name}${icon('arrow', 'h-4 w-4')}</a></li>`).join('')}</ul></div></div>
-        </div>
-      </article>`).join('')}
+<section id="portfolio" class="section-sm relative bg-steel-50" aria-labelledby="pf-h">
+  <div class="wrap">
+    <div class="grid items-end gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="eyebrow" data-reveal>Siemens software portfolio</p>
+        <h2 id="pf-h" class="t-2 mt-4 text-balance" data-split>One portfolio for the complete product lifecycle.</h2>
+      </div>
+      <p class="text-steel-600 lg:col-span-5" data-reveal style="--d:150ms">Design, simulation, manufacturing and data management on one digital thread.</p>
     </div>
+    <ol class="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      ${pillars.map((p, i) => `
+      <li class="lc-card group" data-reveal style="--d:${i * 100}ms">
+        <div class="lc-media">${img(p.img, p.alt, { sizes: "(min-width:1200px) 25vw, (min-width:640px) 50vw, 100vw" })}<span class="lc-step">0${i + 1}</span></div>
+        <div class="p-5">
+          <div class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center bg-petrol-500/10 text-petrol-600">${icon(p.ic, "h-5 w-5")}</span><h3 class="font-display text-xl font-semibold text-ink-900">${p.t}</h3></div>
+          <p class="mt-2 text-sm text-steel-500">${p.d}</p>
+          <ul class="mt-4 border-t border-steel-200 pt-3">${p.items.map((k) => `<li><a href="${P[k].file}" class="flex items-center justify-between py-1.5 text-[0.95rem] font-bold text-ink-900 hover:text-petrol-600">${P[k].name}${icon("arrow", "h-4 w-4 text-petrol-500")}</a></li>`).join("")}</ul>
+        </div>
+      </li>`).join("")}
+    </ol>
   </div>
 </section>`;
 }
@@ -225,16 +254,15 @@ function showcase() {
   <div class="absolute inset-0 grid-lines opacity-60" aria-hidden="true"></div>
   <div class="blobs opacity-60" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap relative">
-    ${sectionHead({ eyebrow: 'Product showcase', title: 'Six Siemens solutions. One partner to deploy them.', text: 'Scroll to move through each product — or pick one — to see what it does and how NXG Hightech helps your team adopt it.' })}
+    ${sectionHead({ eyebrow: 'Product showcase', title: 'Six Siemens solutions. One partner to deploy them.', text: 'Pick a product to see what it does and how NXG Hightech helps your team adopt it.' })}
   </div>
   <div class="sc-stage relative mt-10 lg:mt-14" data-showcase>
-    <div class="sc-sticky wrap grid gap-5 lg:grid-cols-12 lg:gap-10" data-tabs>
+    <div class="wrap grid gap-5 lg:grid-cols-12 lg:gap-10" data-tabs>
       <div class="relative lg:col-span-4 lg:self-center">
         <span class="sc-rail" aria-hidden="true"><i data-sc-rail></i></span>
         <div class="sc-list" role="tablist" aria-label="Siemens products" aria-orientation="vertical">
           ${PRODUCTS.map((p, i) => `<button type="button" role="tab" id="sct-${p.slug}" class="sc-tab" aria-selected="${i === 0}" aria-controls="scp-${p.slug}" tabindex="${i === 0 ? 0 : -1}"><span class="num">0${i + 1}</span><span class="name">${p.name}</span>${icon('arrow', 'ml-auto h-4 w-4 text-petrol-300')}</button>`).join('')}
         </div>
-        <p class="mt-6 hidden items-center gap-3 text-xs uppercase tracking-[0.18em] text-steel-400 lg:flex">${icon('chevron', 'h-4 w-4 animate-bounce')} Scroll to explore</p>
       </div>
       <div class="sc-panels lg:col-span-8">
         ${PRODUCTS.map((p, i) => `
@@ -243,7 +271,7 @@ function showcase() {
           <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/55 to-ink-900/10"></div>
           <div class="absolute inset-x-0 bottom-0 p-6 sm:p-10">
             <p class="sc-anim text-[0.7rem] font-bold uppercase tracking-[0.18em] text-petrol-300" style="--k:0">${p.category}</p>
-            <h3 class="sc-anim mt-3 font-display text-3xl font-semibold text-white md:text-5xl" style="--k:1">${p.name}</h3>
+            <h3 class="sc-anim mt-3 font-display text-2xl font-semibold text-white md:text-4xl" style="--k:1">${p.name}</h3>
             <p class="sc-anim mt-3 max-w-xl text-steel-200" style="--k:2">${p.tagline}</p>
             <ul class="sc-anim mt-5 hidden gap-2 sm:flex sm:flex-wrap" style="--k:3">${p.caps.slice(0, 3).map((c) => `<li class="chip !border-white/20 !bg-ink-900/40">${c[1]}</li>`).join('')}</ul>
             <a href="${p.file}" class="sc-anim btn btn-primary mt-7" style="--k:4">Explore ${p.short} ${icon('arrow')}</a>
@@ -301,7 +329,7 @@ function services() {
       <div class="absolute inset-0">${img('engineers-automotive-factory', 'Engineers reviewing work in an automotive plant', { sizes: '(min-width:1024px) 50vw, 100vw', cls: 'h-full w-full object-cover' })}</div>
       <div class="absolute inset-0 bg-gradient-to-t from-ink-900/85 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-ink-900/30"></div>
       <div class="absolute bottom-0 left-0 max-w-md p-8 md:p-12">
-        <p class="font-display text-2xl font-medium leading-snug text-white md:text-3xl" data-split>“Software alone doesn’t transform engineering. People, process and support do.”</p>
+        <p class="font-display text-xl font-medium leading-snug text-white md:text-2xl" data-split>“Software alone doesn’t transform engineering. People, process and support do.”</p>
         <p class="mt-4 text-sm uppercase tracking-[0.16em] text-petrol-300" data-reveal style="--d:600ms">The NXG approach</p>
       </div>
     </div>
@@ -327,11 +355,11 @@ function services() {
 }
 
 const WHY = [
-  ['shield', 'Siemens solution partner', 'Genuine Siemens Digital Industries Software licensing, renewals and release access through an authorised channel.'],
+  ['shield', 'Siemens solution partner', 'Genuine Siemens Digital Industries Software licensing, renewals and release access from an authorised solution partner.'],
   ['users', 'Application engineers, not just sales', 'Our team understands design, CAM, simulation and PLM workflows — and speaks the language of your engineers.'],
   ['link', 'Design-to-manufacturing coverage', 'CAD, CAM, CAE and PLM from one partner means fewer hand-offs and a joined-up digital thread.'],
   ['target', 'Solutions fitted to your process', 'We configure templates, post-processors and workflows around how your teams actually work.'],
-  ['pin', 'Regional presence', 'Offices in Kolkata and Pune keep our engineers close to customers in eastern and western India.'],
+  ['pin', 'Regional presence', 'Head office in Greater Noida, with a presence in Gurugram, Kolkata, Pune and Bangalore — close to customers across India.'],
   ['headset', 'Support that continues after go-live', 'Training, AMC and responsive technical help keep adoption on track for the long term.']
 ];
 
@@ -382,7 +410,7 @@ function why() {
       ${WHY.map(([ic, t, d], i) => `
       <li class="why-item group relative grid grid-cols-[auto_1fr] gap-6 py-9 sm:gap-10" data-why-item="${i}">
         <span class="why-rule" aria-hidden="true" data-line></span>
-        <span class="why-num font-display text-6xl font-bold leading-none md:text-7xl" data-reveal="fade">0${i + 1}</span>
+        <span class="why-num font-display text-5xl font-bold leading-none md:text-6xl" data-reveal="fade">0${i + 1}</span>
         <div data-reveal style="--d:120ms">
           <span class="flex items-center gap-3"><span class="icon-box !h-10 !w-10 lg:hidden">${icon(ic)}</span><h3 class="font-display text-2xl font-semibold">${t}</h3></span>
           <p class="mt-3 max-w-xl text-steel-600">${d}</p>
@@ -419,26 +447,50 @@ function company() {
     <p class="t-outline marquee font-display text-[13vw] font-bold leading-none">${band.repeat(4)}</p>
   </div>
   <div class="wrap relative">
-    ${sectionHead({ eyebrow: 'Inside NXG', title: 'Designcenter University, New Delhi.', text: 'Real moments from August 2026 — technical sessions, conversations and recognition with the engineering community.', action: `<a class="link-arrow" href="events.html">View the full gallery ${icon('arrow')}</a>` })}
+    ${sectionHead({ eyebrow: 'Inside NXG', title: 'Designcenter University, New Delhi.', text: 'Real moments from our events — technical sessions, university programmes and product launches with the engineering community.', action: `<a class="link-arrow" href="events.html">View the full gallery ${icon('arrow')}</a>` })}
     <div class="mt-14">${eventMosaic()}</div>
+    <div class="mt-12 grid gap-5 md:grid-cols-2">
+      ${[["gna-university", "gna-designcenter-ai-session", "University programme", "GNA University — Designcenter AI session", "Students and faculty explore Siemens Designcenter AI capabilities."], ["innovation-day-2025", "innovation-day-2025-stage", "Product launch", "Solid Edge 2025 Innovation Day", "The Siemens Solid Edge 2025 launch — innovate without limits."]].map(([id, im, k, ttl, d], i) => `
+      <a href="events.html#${id}" class="ev-card group" data-reveal style="--d:${i * 120}ms">
+        <span class="ev-media">${img(im, ttl, { kind: "company", sizes: "(min-width:768px) 22vw, 40vw" })}</span>
+        <span class="flex flex-col justify-center p-5 sm:p-6"><span class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-petrol-600">${k}</span><span class="mt-1.5 font-display text-lg font-semibold leading-snug text-ink-900 group-hover:text-petrol-600">${ttl}</span><span class="mt-1.5 text-sm text-steel-500">${d}</span><span class="link-arrow mt-3 text-sm">View photos ${icon("arrow")}</span></span>
+      </a>`).join("")}
+    </div>
   </div>
   ${lightbox()}
 </section>`;
 }
 
+/** Key Siemens products (NX, Solid Edge, Teamcenter, Simcenter) with the partner statement. */
 export function partnerBand() {
-  const wheels = [['nx-portfolio-wheel', 'Siemens NX portfolio', 'nx-cad.html', 'NX'], ['solid-edge-portfolio-wheel', 'Solid Edge portfolio', 'solid-edge.html', 'Solid Edge'], ['teamcenter-portfolio-wheel', 'Teamcenter portfolio', 'teamcenter.html', 'Teamcenter'], ['simcenter-portfolio-wheel', 'Simcenter portfolio', 'star-ccm.html', 'Simcenter']];
+  const items = [
+    { n: "NX", img: "nx-portfolio-wheel", cat: "Design & manufacturing", d: "Integrated CAD, CAM and CAE — from concept design to CNC programming.", links: ["nx-cad", "nx-cam"] },
+    { n: "Solid Edge", img: "solid-edge-portfolio-wheel", cat: "3D CAD", d: P["solid-edge"].tagline, links: ["solid-edge"] },
+    { n: "Teamcenter", img: "teamcenter-portfolio-wheel", cat: "Product lifecycle management", d: P.teamcenter.tagline, links: ["teamcenter"] },
+    { n: "Simcenter", img: "simcenter-portfolio-wheel", cat: "Simulation", d: "Multiphysics CFD and electronics thermal simulation to predict real-world performance.", links: ["star-ccm", "flotherm-xt"] }
+  ];
   return `
-<section class="section-sm border-y border-steel-200" aria-labelledby="pt-h">
-  <div class="wrap grid items-center gap-12 lg:grid-cols-12">
-    <div class="lg:col-span-5">
-      <p class="eyebrow" data-reveal>Siemens partnership</p>
-      <h2 id="pt-h" class="t-3 mt-5 !text-[clamp(1.6rem,1.2rem+1.4vw,2.3rem)]" data-split>An authorised channel for Siemens Digital Industries Software.</h2>
-      <p class="mt-5 text-steel-600" data-reveal>As a Siemens solution partner, NXG Hightech provides software sales, training, support and implementation projects across the Siemens Xcelerator portfolio.</p>
-      <div class="mt-8 max-w-sm" data-mask="left"><img src="assets/images/brand/siemens-solution-partner-banner.webp" alt="Siemens Digital Industries Software Solution Partner — Software Sales, Trainings, Support, Projects" width="930" height="546" loading="lazy" class="w-full shadow-lg"></div>
+<section id="key-products" class="section relative overflow-hidden" aria-labelledby="pt-h">
+  <div class="wrap">
+    <div class="grid items-center gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="eyebrow" data-reveal>Siemens partnership</p>
+        <h2 id="pt-h" class="t-2 mt-4 text-balance" data-split>An Authorised Solution Partner for Siemens Digital Industries Software.</h2>
+        <p class="lead mt-5 max-w-2xl" data-reveal>NXG Hightech provides software sales, training, support and implementation projects for four core Siemens products.</p>
+      </div>
+      <div class="lg:col-span-5 lg:justify-self-end" data-reveal style="--d:150ms"><img src="assets/images/brand/siemens-solution-partner-banner.webp" alt="Siemens Digital Industries Software Solution Partner — Software Sales, Trainings, Support, Projects" width="930" height="546" loading="lazy" class="w-full max-w-xs shadow-lg"></div>
     </div>
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-7">
-      ${wheels.map(([n, alt, u, l], i) => `<a href="${u}" class="wheel group flex flex-col items-center gap-4 bg-steel-50 p-5 text-center transition-colors hover:bg-white" data-reveal="pop" style="--d:${i * 120}ms"><img src="assets/images/product/${n}.webp" alt="${alt}" width="600" height="600" loading="lazy" class="aspect-square w-full object-contain transition-transform duration-[1.2s] ease-out-expo"><span class="text-sm font-bold uppercase tracking-[0.14em] text-ink-900">${l}</span></a>`).join('')}
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      ${items.map((it, i) => `
+      <article class="kp-card group" data-reveal style="--d:${i * 110}ms">
+        <a href="${P[it.links[0]].file}" class="kp-media" aria-label="Explore ${it.n}"><img src="assets/images/product/${it.img}.webp" alt="Siemens ${it.n} portfolio" width="600" height="600" loading="lazy"></a>
+        <div class="flex flex-1 flex-col p-6">
+          <p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-petrol-600">${it.cat}</p>
+          <h3 class="mt-2 font-display text-2xl font-semibold text-ink-900">${it.n}</h3>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-steel-600">${it.d}</p>
+          <ul class="mt-auto space-y-1 border-t border-steel-200 pt-4" style="margin-top:1.25rem">${it.links.map((k) => `<li><a href="${P[k].file}" class="flex items-center justify-between py-1 text-[0.95rem] font-bold text-ink-900 hover:text-petrol-600">${P[k].name}${icon("arrow", "h-4 w-4 text-petrol-500")}</a></li>`).join("")}</ul>
+        </div>
+      </article>`).join("")}
     </div>
   </div>
 </section>`;
@@ -448,11 +500,8 @@ function locations() {
   return `
 <section id="locations" class="section overflow-hidden" aria-labelledby="loc-h">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Regional presence', title: 'Close to manufacturers in eastern and western India.', text: 'Visit or contact our offices in Kolkata and Pune for consultations, demonstrations and support.' })}
-    <div class="mt-14 grid gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-5" data-mask="window">${regionMap()}</div>
-      <div class="grid gap-6 md:grid-cols-2 lg:col-span-7">${locationCards()}</div>
-    </div>
+    ${sectionHead({ eyebrow: "Our locations", title: "Close to manufacturers across India.", text: "Head office in Greater Noida, with a presence in Gurugram, Kolkata, Pune and Bangalore." })}
+    <div class="mt-12">${officeBlock()}</div>
   </div>
 </section>`;
 }
@@ -463,6 +512,6 @@ export default function home() {
     title: 'NXG Hightech | Siemens Digital Industries Software Partner — NX, Teamcenter, Simcenter, Solid Edge',
     description: 'NXG Hightech is a Siemens Digital Industries Software solution partner in India offering NX CAD, NX CAM, Teamcenter, Simcenter STAR-CCM+, FloTHERM XT and Solid Edge with licensing, implementation, training and support.',
     preload: '<link rel="preload" as="image" href="assets/images/photos/factory-production-line.webp" imagesrcset="assets/images/photos/factory-production-line-800.webp 800w, assets/images/photos/factory-production-line.webp 1600w" imagesizes="100vw">\n',
-    body: [hero(), intro(), portfolio(), showcase(), videos(), industries(), services(), why(), company(), partnerBand(), locations(), ctaBand()].join('\n')
+    body: [hero(), partnerBand(), intro(), portfolio(), showcase(), videos(), industries(), services(), why(), company(), locations(), ctaBand()].join('\n')
   });
 }

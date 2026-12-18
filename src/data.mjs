@@ -13,26 +13,22 @@ export const SITE = {
   phoneTel: '+919540094200'
 };
 
-export const LOCATIONS = [
-  {
-    id: 'kolkata',
-    city: 'Kolkata',
-    region: 'West Bengal',
-    label: 'Kolkata Office',
-    lines: ['106/2, Hazra Road (2nd Floor)', 'Near Paramount Nursing Home', 'Hazra, Kalighat', 'Kolkata, West Bengal 700026'],
-    query: '106/2 Hazra Road, Hazra, Kalighat, Kolkata, West Bengal 700026',
-    coords: '22.5226° N, 88.3460° E'
-  },
-  {
-    id: 'pune',
-    city: 'Pune',
-    region: 'Maharashtra',
-    label: 'Pune Office',
-    lines: ['Kothrud', 'Pune, Maharashtra'],
-    query: 'Kothrud, Pune, Maharashtra',
-    coords: '18.5074° N, 73.8077° E'
-  }
+// Head office (full address) and the cities where NXG Hightech is present.
+export const HEAD_OFFICE = {
+  id: "greater-noida",
+  city: "Greater Noida",
+  region: "Uttar Pradesh",
+  label: "Head Office",
+  lines: ["827, T3, Golden-I, Tech Zone IV", "Near Amrapali Leisure Valley", "Greater Noida West, Uttar Pradesh – 201009, India"],
+  query: "827, T3, Golden-I, Tech Zone IV, Greater Noida West, Uttar Pradesh 201009"
+};
+export const PRESENCE = [
+  { city: "Gurugram", region: "Haryana" },
+  { city: "Kolkata", region: "West Bengal" },
+  { city: "Pune", region: "Maharashtra" },
+  { city: "Bangalore", region: "Karnataka" }
 ];
+
 export const mapsLink = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 export const mapsEmbed = (q) => 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed';
 
@@ -275,5 +271,5 @@ export const SEARCH = [
   { t: 'About NXG Hightech', d: 'Siemens Digital Industries Software solution partner', u: 'about.html', k: 'Company' },
   { t: 'Events', d: 'Designcenter University — New Delhi', u: 'events.html', k: 'Insights' },
   { t: 'Product videos', d: 'NX and Solid Edge demonstrations', u: 'index.html#videos', k: 'Insights' },
-  { t: 'Contact & office locations', d: 'Kolkata and Pune', u: 'contact-us.html', k: 'Company' }
+  { t: 'Contact & office locations', d: 'Head office Greater Noida · Gurugram, Kolkata, Pune, Bangalore', u: 'contact-us.html', k: 'Company' }
 ];

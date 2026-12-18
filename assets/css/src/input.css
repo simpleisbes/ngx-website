@@ -29,18 +29,18 @@
 /* ------------------------------------------------------------------ */
 @layer components {
   .wrap { @apply mx-auto w-full max-w-site px-5 sm:px-8; }
-  .section { @apply py-20 md:py-28 xl:py-32; }
+  .section { @apply py-16 md:py-24 xl:py-28; }
   .section-sm { @apply py-14 md:py-20; }
 
   .eyebrow { @apply inline-flex items-center gap-3 font-sans text-[0.72rem] font-bold uppercase tracking-[0.2em] text-petrol-600; }
   .eyebrow::before { content: ''; @apply block h-px w-8 bg-current; }
   .on-dark .eyebrow, .eyebrow-light { @apply text-petrol-300; }
 
-  .t-display { font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5.4rem); line-height: 1.02; letter-spacing: -0.028em; font-weight: 600; }
-  .t-1 { font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4rem); line-height: 1.05; letter-spacing: -0.025em; font-weight: 600; }
-  .t-2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.022em; font-weight: 600; }
-  .t-3 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.2; font-weight: 600; }
-  .lead { font-size: clamp(1.075rem, 1rem + 0.35vw, 1.3rem); line-height: 1.6; @apply text-steel-600; }
+  .t-display { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.5rem); line-height: 1.08; letter-spacing: -0.024em; font-weight: 600; }
+  .t-1 { font-size: clamp(1.9rem, 1.35rem + 2vw, 2.9rem); line-height: 1.1; letter-spacing: -0.025em; font-weight: 600; }
+  .t-2 { font-size: clamp(1.55rem, 1.25rem + 1.15vw, 2.25rem); line-height: 1.15; letter-spacing: -0.018em; font-weight: 600; }
+  .t-3 { font-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.5rem); line-height: 1.2; font-weight: 600; }
+  .lead { font-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.15rem); line-height: 1.6; @apply text-steel-600; }
   .on-dark { @apply text-steel-200; }
   .on-dark h1, .on-dark h2, .on-dark h3, .on-dark h4 { @apply text-white; }
   .on-dark .lead { @apply text-steel-300; }
@@ -155,7 +155,7 @@
   .hero-cue span.line { @apply relative block h-16 w-px overflow-hidden bg-white/20; }
   .hero-cue span.line::after { content: ''; @apply absolute left-0 top-0 h-6 w-px bg-petrol-300; animation: cue 2.2s var(--ease) infinite; }
   @keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(280%); } }
-  @media (max-height: 820px) and (min-width: 640px) { .hero-hud { display: none !important; } .hero .t-display { font-size: clamp(2.4rem, 1rem + 3.4vw, 4.3rem); } .hero .lead { font-size: 1.1rem; } }
+  @media (max-height: 820px) and (min-width: 640px) { .hero-hud { display: none !important; } .hero .t-display { font-size: clamp(2rem, 1rem + 2.4vw, 3rem); } .hero .lead { font-size: 1.05rem; } }
 
   .page-hero { @apply relative isolate overflow-hidden bg-ink-900 text-white; padding-top: calc(var(--header-h) + 4.5rem); padding-bottom: 5rem; }
   @media (min-width: 1024px) { .page-hero { padding-top: calc(var(--header-h) + 6rem); padding-bottom: 7rem; } }
@@ -287,6 +287,30 @@
   .ptile-icon { @apply absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center border border-white/20 bg-ink-900/40 text-petrol-300 backdrop-blur transition-all duration-500; }
   .ptile-icon svg { @apply h-6 w-6; }
   .ptile:hover .ptile-icon { @apply rotate-90 border-petrol-300 bg-petrol-500 text-white; }
+
+  /* Event link cards */
+  .ev-card { @apply grid grid-cols-[40%_1fr] overflow-hidden border border-steel-200 bg-white transition-all duration-500; }
+  .ev-card:hover { @apply border-petrol-500/50; box-shadow: 0 24px 44px -30px rgba(10,20,32,.35); }
+  .ev-media { @apply relative block min-h-[170px] overflow-hidden bg-ink-900; }
+  .ev-media img { @apply absolute inset-0 h-full w-full object-cover transition-transform duration-700; }
+  .ev-card:hover .ev-media img { transform: scale(1.05); }
+
+  /* Lifecycle cards (compact) */
+  .lc-card { @apply flex flex-col border border-steel-200 bg-white transition-all duration-500; }
+  .lc-card:hover { @apply border-petrol-500/50; box-shadow: 0 24px 44px -30px rgba(10,20,32,.35); }
+  .lc-media { @apply relative aspect-[16/8] overflow-hidden bg-ink-900; }
+  .lc-media img { @apply h-full w-full object-cover opacity-90 transition-transform duration-700; }
+  .lc-card:hover .lc-media img { transform: scale(1.05); }
+  .lc-step { @apply absolute left-0 top-0 bg-ink-900/85 px-3 py-1.5 font-display text-xs font-semibold tracking-[0.12em] text-petrol-300; }
+
+  /* Key product cards */
+  .kp-card { @apply relative flex h-full flex-col border border-steel-200 bg-white transition-all duration-500; }
+  .kp-card::before { content: ""; @apply absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-petrol-500 transition-transform duration-500; }
+  .kp-card:hover { @apply -translate-y-1 border-petrol-500/50; box-shadow: 0 28px 50px -32px rgba(10,20,32,.35); }
+  .kp-card:hover::before { @apply scale-x-100; }
+  .kp-media { @apply flex items-center justify-center bg-steel-50 p-5; }
+  .kp-media img { @apply aspect-square w-full max-w-[160px] object-contain transition-transform duration-700; }
+  .kp-card:hover .kp-media img { transform: rotate(12deg) scale(1.04); }
 
   /* Video cards */
   .vcard { @apply flex h-full flex-col border border-steel-200 bg-white transition-all duration-500; }

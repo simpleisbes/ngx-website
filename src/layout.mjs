@@ -1,5 +1,5 @@
 import { icon } from './icons.mjs';
-import { SITE, NAV, PRODUCTS, LOCATIONS, SEARCH, IMG, IMG_S, mapsLink } from './data.mjs';
+import { SITE, NAV, PRODUCTS, HEAD_OFFICE, PRESENCE, SEARCH, IMG, IMG_S, mapsLink } from './data.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -165,7 +165,7 @@ export function ctaBand({ title = 'Ready to accelerate your engineering?', text 
     <span class="cta-ring" aria-hidden="true"></span>
     <div class="lg:col-span-8">
       <p class="eyebrow" data-reveal>Start a conversation</p>
-      <h2 class="t-1 mt-5 text-balance" data-split>${title}</h2>
+      <h2 class="t-2 mt-5 text-balance" data-split>${title}</h2>
       <p class="lead mt-6 max-w-2xl" data-reveal style="--d:150ms">${text}</p>
     </div>
     <div class="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col lg:items-stretch" data-reveal style="--d:250ms">
@@ -198,8 +198,8 @@ export function footer() {
           <ul class="space-y-4 text-[0.95rem]">
             <li><a class="flex gap-3 hover:text-white" href="mailto:${SITE.email}">${icon('mail', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}${SITE.email}</a></li>
             <li><a class="flex gap-3 hover:text-white" href="tel:${SITE.phoneTel}">${icon('phone', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}${SITE.phone}</a></li>
-            <li><a class="flex gap-3 hover:text-white" href="${mapsLink('827, T3, Golden-I, Tech Zone IV, Greater Noida West, Uttar Pradesh 201009')}" target="_blank" rel="noopener">${icon('pin', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}<span><span class="block text-white">Greater Noida</span>827, T3, Golden-I, Tech Zone IV, Near Amrapali Leisure Valley, Greater Noida West, Uttar Pradesh – 201009, India</span></a></li>
-            ${LOCATIONS.map((l) => `<li><a class="flex gap-3 hover:text-white" href="${mapsLink(l.query)}" target="_blank" rel="noopener">${icon('pin', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}<span><span class="block text-white">${l.city}</span>${l.lines.join(', ')}</span></a></li>`).join('')}
+            <li><a class="flex gap-3 hover:text-white" href="${mapsLink(HEAD_OFFICE.query)}" target="_blank" rel="noopener">${icon('pin', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}<span><span class="block text-white">Head Office · ${HEAD_OFFICE.city}</span>${HEAD_OFFICE.lines.join(', ')}</span></a></li>
+            <li class="flex gap-3">${icon('globe', 'mt-0.5 h-5 w-5 shrink-0 text-petrol-300')}<span><span class="block text-white">Also present at</span>${PRESENCE.map((p) => p.city).join(' · ')}</span></li>
           </ul>
         </div>
       </div>

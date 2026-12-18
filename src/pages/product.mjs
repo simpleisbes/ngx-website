@@ -53,14 +53,14 @@ export default function productPage(slug) {
   <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-900 via-ink-900/70 to-transparent"></div>
   <div class="wrap on-dark">
     <p class="eyebrow" data-reveal>Business benefits</p>
-    <h2 class="t-1 mt-5 max-w-3xl text-balance" data-split>Measurable value from design office to shop floor.</h2>
+    <h2 class="t-2 mt-5 max-w-3xl text-balance" data-split>Measurable value from design office to shop floor.</h2>
   </div>
 </section>
 <section class="bg-ink-900 on-dark" aria-label="Benefits">
   <div class="wrap grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
     ${p.benefits.map(([t, d], i) => `
     <div class="benefit group relative overflow-hidden bg-ink-900 p-8 md:p-10" data-reveal="blur" style="--d:${i * 120}ms"><span class="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-petrol-300 transition-transform duration-700 group-hover:scale-x-100"></span>
-      <p class="font-display text-5xl font-semibold text-petrol-300/40 transition-colors duration-500 group-hover:text-petrol-300">0${i + 1}</p>
+      <p class="font-display text-4xl font-semibold text-petrol-300/40 transition-colors duration-500 group-hover:text-petrol-300">0${i + 1}</p>
       <h3 class="mt-6 font-display text-xl font-semibold">${t}</h3>
       <p class="mt-3 text-steel-300">${d}</p>
     </div>`).join('')}

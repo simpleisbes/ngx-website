@@ -1,6 +1,6 @@
 import { page, img, icon, sectionHead, ctaBand, pageHero } from '../layout.mjs';
-import { PRODUCTS, P, INDUSTRIES, SERVICES, LOCATIONS, SITE, mapsLink, mapsEmbed } from '../data.mjs';
-import { locationCards, regionMap, whyGrid, eventMosaic, lightbox, partnerBand, industriesGrid } from './home.mjs';
+import { PRODUCTS, P, INDUSTRIES, SERVICES, HEAD_OFFICE, PRESENCE, SITE, mapsLink, mapsEmbed } from '../data.mjs';
+import { officeBlock, whyGrid, eventMosaic, lightbox, partnerBand, industriesGrid } from './home.mjs';
 
 /* ------------------------------------------------------------------ */
 export function about() {
@@ -57,8 +57,8 @@ ${pageHero({ crumbs: [['about.html', 'About NXG']], eyebrow: 'About NXG Hightech
 ${partnerBand()}
 <section class="section" aria-labelledby="loc-h">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Our offices', title: 'Kolkata and Pune.', action: `<a class="link-arrow" href="contact-us.html#locations">Contact details & maps ${icon('arrow')}</a>` })}
-    <div class="mt-14 grid gap-6 md:grid-cols-2">${locationCards()}</div>
+    ${sectionHead({ eyebrow: 'Our locations', title: 'Head office in Greater Noida.', text: 'With a presence in Gurugram, Kolkata, Pune and Bangalore.', action: `<a class="link-arrow" href="contact-us.html#locations">Contact details & map ${icon('arrow')}</a>` })}
+    <div class="mt-12">${officeBlock()}</div>
   </div>
 </section>
 ${ctaBand()}`;
@@ -82,7 +82,7 @@ ${SERVICES.map((s, i) => `
   <div class="wrap grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
     <div class="relative lg:col-span-6 ${i % 2 ? 'lg:order-2' : ''}">
       <div class="media aspect-[4/3]" data-mask="${i % 2 ? '' : 'left'}">${img(s.img, s.title, { kind: s.imgCo ? 'company' : 'photo', sizes: '(min-width:1024px) 50vw, 100vw' })}</div>
-      <span class="absolute -bottom-6 ${i % 2 ? '-left-2 lg:-left-6' : '-right-2 lg:-right-6'} bg-petrol-600 px-6 py-5 font-display text-4xl font-semibold text-white" data-reveal style="--d:300ms">0${i + 1}</span>
+      <span class="absolute -bottom-6 ${i % 2 ? '-left-2 lg:-left-6' : '-right-2 lg:-right-6'} bg-petrol-600 px-6 py-5 font-display text-3xl font-semibold text-white" data-reveal style="--d:300ms">0${i + 1}</span>
     </div>
     <div class="lg:col-span-6">
       <p class="eyebrow" data-reveal>${s.short}</p>
@@ -160,7 +160,7 @@ ${pageHero({ crumbs: [['contact-us.html', 'Contact Us']], eyebrow: 'Contact NXG 
       <ul class="mt-8 divide-y divide-steel-200 border-y border-steel-200" data-reveal>
         <li><a href="mailto:${SITE.email}" class="group flex items-center gap-4 py-5"><span class="icon-box">${icon('mail')}</span><span><span class="block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">Email</span><span class="font-bold text-ink-900 group-hover:text-petrol-600">${SITE.email}</span></span></a></li>
         <li><a href="tel:${SITE.phoneTel}" class="group flex items-center gap-4 py-5"><span class="icon-box">${icon('phone')}</span><span><span class="block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">Phone</span><span class="font-bold text-ink-900 group-hover:text-petrol-600">${SITE.phone}</span></span></a></li>
-        ${LOCATIONS.map((l) => `<li><a href="#map-${l.id}" class="group flex items-center gap-4 py-5"><span class="icon-box">${icon('pin')}</span><span><span class="block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">${l.label}</span><span class="font-bold text-ink-900 group-hover:text-petrol-600">${l.lines[0]}, ${l.city}</span></span></a></li>`).join('')}
+        <li><a href="#locations" class="group flex items-center gap-4 py-5"><span class="icon-box">${icon('pin')}</span><span><span class="block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">${HEAD_OFFICE.label}</span><span class="font-bold text-ink-900 group-hover:text-petrol-600">${HEAD_OFFICE.lines[0]}, ${HEAD_OFFICE.city}</span></span></a></li>
       </ul>
       <div class="mt-10 bg-steel-50 p-6" data-reveal>
         <p class="font-display text-lg font-semibold text-ink-900">What happens next?</p>
@@ -181,7 +181,7 @@ ${pageHero({ crumbs: [['contact-us.html', 'Contact Us']], eyebrow: 'Contact NXG 
           <div class="field"><label for="f-email">Work email *</label><input id="f-email" name="email" type="email" required autocomplete="email"><p class="err">Please enter a valid email address.</p></div>
           <div class="field"><label for="f-phone">Phone *</label><input id="f-phone" name="phone" type="tel" required pattern="\\+?[0-9][0-9\\s\\-]{6,}" autocomplete="tel"><p class="err">Please enter a valid phone number.</p></div>
           <div class="field"><label for="f-interest">Interested in *</label><select id="f-interest" name="interest" required><option value="">Select an option</option>${opts.map(([t, s]) => `<option data-slug="${s}">${t}</option>`).join('')}</select><p class="err">Please choose a topic.</p></div>
-          <div class="field"><label for="f-office">Preferred office</label><select id="f-office" name="office"><option>No preference</option>${LOCATIONS.map((l) => `<option>${l.city}</option>`).join('')}</select></div>
+          <div class="field"><label for="f-office">Preferred office</label><select id="f-office" name="office"><option>No preference</option>${[HEAD_OFFICE, ...PRESENCE].map((l) => `<option>${l.city}</option>`).join('')}</select></div>
           <div class="field sm:col-span-2"><label for="f-msg">Your requirement *</label><textarea id="f-msg" name="message" rows="5" required minlength="10" placeholder="Tell us about your team, products and what you’d like to achieve."></textarea><p class="err">Please add a short description (10+ characters).</p></div>
           <div class="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-sm text-steel-500">We use your details only to respond to this enquiry.</p>
@@ -199,28 +199,35 @@ ${pageHero({ crumbs: [['contact-us.html', 'Contact Us']], eyebrow: 'Contact NXG 
 
 <section id="locations" class="section bg-steel-50" aria-labelledby="loc-h">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'NXG Hightech offices', title: 'Visit us in Kolkata or Pune.', text: 'Confirmed NXG Hightech office locations. Use the map links for directions.' })}
-    <div class="mt-14 grid gap-6 lg:grid-cols-2">
-      ${LOCATIONS.map((l, i) => `
-      <div id="map-${l.id}" class="flex flex-col bg-white" data-reveal style="--d:${i * 120}ms">
-        <div class="relative aspect-[16/10] bg-steel-100"><iframe class="absolute inset-0 h-full w-full border-0 grayscale-[35%]" src="${mapsEmbed(l.query)}" title="Map of NXG Hightech ${l.label}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-        <div class="flex flex-1 flex-col p-7 md:p-9">
-          <p class="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-petrol-600">${l.region}, India</p>
-          <h3 class="mt-2 font-display text-3xl font-semibold">${l.city}</h3>
-          <address class="mt-4 not-italic leading-relaxed text-steel-600">${l.lines.join('<br>')}</address>
-          <div class="mt-auto flex flex-wrap gap-x-6 gap-y-3 border-t border-steel-200 pt-6" style="margin-top:2rem">
-            <a class="link-arrow" href="${mapsLink(l.query)}" target="_blank" rel="noopener">Open in Google Maps ${icon('arrowUpRight')}</a>
-            <a class="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-petrol-600" href="tel:${SITE.phoneTel}">${icon('phone', 'h-4 w-4')} ${SITE.phone}</a>
-          </div>
-        </div>
-      </div>`).join('')}
-    </div>
+    ${sectionHead({ eyebrow: 'Our locations', title: 'Visit our head office in Greater Noida.', text: 'We are also present in Gurugram, Kolkata, Pune and Bangalore — contact us and the nearest team will respond.' })}
+    <div class="mt-12">${officeBlock({ map: 'embed' })}</div>
   </div>
 </section>`;
-  return page({ path: 'contact-us.html', title: 'Contact NXG Hightech | Kolkata & Pune | Siemens Software Enquiries', description: 'Contact NXG Hightech for Siemens NX, Teamcenter, Simcenter and Solid Edge licensing, demonstrations, training and support. Offices in Kolkata (Hazra Road) and Pune (Kothrud).', image: 'assets/images/photos/machine-shop-floor.webp', body });
+  return page({ path: 'contact-us.html', title: 'Contact NXG Hightech | Greater Noida Head Office | Siemens Software Enquiries', description: 'Contact NXG Hightech for Siemens NX, Teamcenter, Simcenter and Solid Edge licensing, demonstrations, training and support. Head office in Greater Noida; present in Gurugram, Kolkata, Pune and Bangalore.', image: 'assets/images/photos/machine-shop-floor.webp', body });
 }
 
 /* ------------------------------------------------------------------ */
+const galleryGrid = (items) => `<div class="mt-10 grid auto-rows-[200px] grid-cols-2 gap-3 sm:auto-rows-[250px] lg:grid-cols-12">
+      ${items.map(([n, alt, cls], i) => `<a href="assets/images/company/${n}.webp" data-lightbox data-caption="${alt}" class="group media zoom ${cls}" data-shutter style="--slat:#fff;--d:${(i % 4) * 110}ms">${img(n, alt, { kind: "company", sizes: "(min-width:1024px) 40vw, 50vw" })}<span class="absolute inset-0 bg-ink-900/0 transition-colors duration-500 group-hover:bg-ink-900/25"></span><span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center bg-white text-ink-900 opacity-0 transition-opacity duration-500 group-hover:opacity-100">${icon("plus", "h-4 w-4")}</span></a>`).join("")}
+    </div>`;
+const eventIntro = ({ id, eyebrow, title, facts }) => `
+    <div class="grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="eyebrow" data-reveal>${eyebrow}</p>
+        <h2 id="${id}" class="t-2 mt-4" data-split>${title}</h2>
+      </div>
+      <div class="lg:col-span-5" data-reveal>
+        <dl class="grid grid-cols-2 gap-6 border-t border-steel-200 pt-6">${facts.map(([k, v]) => `<div><dt class="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">${k}</dt><dd class="mt-1 font-bold text-ink-900">${v}</dd></div>`).join("")}</dl>
+      </div>
+    </div>`;
+
+/** Events listed on the Events page and the homepage (newest additions after the first). */
+export const EVENTS = [
+  { id: "designcenter-university", name: "Designcenter University", sub: "New Delhi · August 2026", cover: "dcu-delhi-group-photo", alt: "Attendees of Designcenter University, New Delhi" },
+  { id: "gna-university", name: "GNA University", sub: "Designcenter AI session · Industry 4.0", cover: "gna-students-group", alt: "Students and faculty at the GNA University session" },
+  { id: "innovation-day-2025", name: "Solid Edge 2025 Innovation Day", sub: "Siemens Solid Edge 2025 launch", cover: "innovation-day-2025-stage", alt: "Team on stage at the Solid Edge 2025 launch" }
+];
+
 export function events() {
   const all = [
     ['dcu-delhi-group-photo', 'Group photo of attendees at Designcenter University, New Delhi', 'col-span-2 lg:col-span-8 lg:row-span-2'],
@@ -238,27 +245,42 @@ export function events() {
     ['dcu-delhi-group-celebration', 'Attendees celebrating', 'col-span-2 lg:col-span-4']
   ];
   const body = `
-${pageHero({ crumbs: [['events.html', 'Events']], eyebrow: 'Insights · Events', title: 'Designcenter University, New Delhi.', text: 'Highlights from August 2026: Siemens design and simulation sessions, conversations with engineering teams and recognition on stage.', image: 'dcu-delhi-event-hall', kind: 'company', alt: 'Designcenter University event hall in New Delhi' })}
+${pageHero({ crumbs: [['events.html', 'Events']], eyebrow: 'Insights · Events', title: 'Events with the engineering community.', text: 'Siemens technology sessions, university programmes and product launches — Designcenter University, GNA University and the Solid Edge 2025 Innovation Day.', image: 'dcu-delhi-event-hall', kind: 'company', alt: 'Designcenter University event hall in New Delhi' })}
 
-<section class="section" aria-labelledby="ev-h">
+<nav class="sticky top-[var(--header-h)] z-30 border-b border-steel-200 bg-white/95" aria-label="Events on this page">
+  <div class="wrap flex gap-2 overflow-x-auto py-3">${EVENTS.map((e) => `<a href="#${e.id}" class="chip shrink-0 whitespace-nowrap hover:border-petrol-500 hover:text-petrol-600">${e.name}</a>`).join("")}</div>
+</nav>
+
+<section id="designcenter-university" class="section scroll-mt-32" aria-labelledby="ev-h">
   <div class="wrap">
-    <div class="grid gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-7">
-        <p class="eyebrow" data-reveal>Event gallery</p>
-        <h2 id="ev-h" class="t-2 mt-5" data-split>A day with the engineering community.</h2>
-      </div>
-      <div class="lg:col-span-5" data-reveal>
-        <dl class="grid grid-cols-2 gap-6 border-t border-steel-200 pt-6">
-          <div><dt class="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">Event</dt><dd class="mt-1 font-bold text-ink-900">Designcenter University</dd></div>
-          <div><dt class="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-steel-500">Where & when</dt><dd class="mt-1 font-bold text-ink-900">New Delhi · August 2026</dd></div>
-        </dl>
-      </div>
-    </div>
-    <div class="mt-14 grid auto-rows-[220px] grid-cols-2 gap-3 sm:auto-rows-[260px] lg:grid-cols-12">
-      ${all.map(([n, alt, cls], i) => `<a href="assets/images/company/${n}.webp" data-lightbox data-caption="${alt}" class="group media zoom ${cls}" data-shutter style="--slat:#fff;--d:${(i % 4) * 110}ms">${img(n, alt, { kind: 'company', sizes: '(min-width:1024px) 40vw, 50vw' })}<span class="absolute inset-0 bg-ink-900/0 transition-colors duration-500 group-hover:bg-ink-900/25"></span><span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center bg-white text-ink-900 opacity-0 transition-opacity duration-500 group-hover:opacity-100">${icon('plus', 'h-4 w-4')}</span></a>`).join('')}
-    </div>
+    ${eventIntro({ id: "ev-h", eyebrow: "Event gallery", title: "Designcenter University, New Delhi.", facts: [["Event", "Designcenter University"], ["Where & when", "New Delhi · August 2026"]] })}
+    ${galleryGrid(all)}
   </div>
   ${lightbox()}
+</section>
+
+<section id="gna-university" class="section scroll-mt-32 bg-steel-50" aria-labelledby="gna-h">
+  <div class="wrap">
+    ${eventIntro({ id: "gna-h", eyebrow: "University programme", title: "GNA University — Designcenter AI session.", facts: [["Event", "GNA University"], ["Host", "School of Engineering, Design & Automation"]] })}
+    ${galleryGrid([
+      ["gna-students-group", "Students and faculty at the GNA University session", "col-span-2 lg:col-span-8 lg:row-span-2"],
+      ["gna-designcenter-ai-session", "Session on Siemens Designcenter AI capabilities", "lg:col-span-4"],
+      ["gna-felicitation", "Felicitation on stage at GNA University", "lg:col-span-4"],
+      ["gna-group-photo", "Group photo in the GNA University auditorium", "lg:col-span-4"],
+      ["gna-guests", "NXG Hightech team and guests at GNA University", "lg:col-span-4"],
+      ["gna-auditorium", "Students in the GNA University auditorium", "col-span-2 lg:col-span-4"]
+    ])}
+  </div>
+</section>
+
+<section id="innovation-day-2025" class="section scroll-mt-32" aria-labelledby="sei-h">
+  <div class="wrap">
+    ${eventIntro({ id: "sei-h", eyebrow: "Product launch", title: "Solid Edge 2025 Innovation Day.", facts: [["Event", "Solid Edge 2025 launch"], ["Theme", "Innovate without limits"]] })}
+    ${galleryGrid([
+      ["innovation-day-2025-stage", "Team on stage at the Siemens Solid Edge 2025 launch", "col-span-2 lg:col-span-7 lg:row-span-2"],
+      ["innovation-day-2025-audience", "Audience at the Solid Edge 2025 Innovation Day", "col-span-2 lg:col-span-5 lg:row-span-2"]
+    ])}
+  </div>
 </section>
 
 <section class="section bg-steel-50" aria-labelledby="evt-h">
@@ -273,7 +295,7 @@ ${pageHero({ crumbs: [['events.html', 'Events']], eyebrow: 'Insights · Events',
   </div>
 </section>
 ${ctaBand()}`;
-  return page({ path: 'events.html', title: 'Events | Designcenter University New Delhi | NXG Hightech', description: 'Photo gallery from Designcenter University in New Delhi (August 2026) and how to register interest in upcoming NXG Hightech workshops and Siemens technology events.', image: 'assets/images/company/dcu-delhi-group-photo.webp', body });
+  return page({ path: 'events.html', title: 'Events | Designcenter University, GNA University, Solid Edge 2025 | NXG Hightech', description: 'Photo galleries from Designcenter University in New Delhi, the Designcenter AI session at GNA University and the Solid Edge 2025 Innovation Day — and how to register for upcoming NXG Hightech events.', image: 'assets/images/company/dcu-delhi-group-photo.webp', body });
 }
 function eventsAside() {
   return `<div class="media aspect-[4/3]" data-mask>${img('dcu-delhi-attendees', 'Engineers attending Designcenter University', { kind: 'company', sizes: '(min-width:1024px) 50vw, 100vw' })}</div>`;
